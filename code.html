@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="de" class="">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>RE: Angst - 28-Day Journey Prototype</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+    
+    <!-- React & Router Scripts -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Special+Elite&family=Inter:wght@300;400;600&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Permanent+Marker&family=Space+Grotesk:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;700&family=Courier+Prime:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Public+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Rock+Salt&family=Patrick+Hand&display=swap" rel="stylesheet"/>
+    
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#D9048E", // Primary from Screen 1
+                        "primary-alt": "#f20df2", // Primary from landing pages
+                        "secondary": "#1F1F1F", 
+                        "paper-base": "#FDFBF7", 
+                        "charcoal": "#2C2C2C",
+                        "plum-dark": "#2D1B2E",
+                        "off-white-paper": "#f6f3eb",
+                        "background-dark": "#221022",
+                        "background-light": "#fcfbf7",
+                    },
+                    fontFamily: {
+                        display: ["'Special Elite'", "'Space Grotesk'", "monospace"], 
+                        handwritten: ["'Caveat'", "'Patrick Hand'", "cursive"], 
+                        body: ["'Inter'", "'Noto Sans'", "sans-serif"], 
+                        marker: ["'Permanent Marker'", "cursive"],
+                        mono: ["'Courier Prime'", "monospace"],
+                        serif: ["'Playfair Display'", "'Merriweather'", "serif"],
+                        script: ["'Rock Salt'", "cursive"],
+                    },
+                    backgroundImage: {
+                        'paper-texture': "url('https://www.transparenttextures.com/patterns/natural-paper.png')",
+                        'dot-grid': "radial-gradient(#888 1px, transparent 1px)",
+                    },
+                    boxShadow: {
+                        'soft-lift': "2px 4px 12px rgba(0, 0, 0, 0.08)",
+                        'hard-shadow': "3px 3px 0px rgba(44, 44, 44, 1)",
+                        'neon': '0 0 10px rgba(242,13,242,0.5), 0 0 20px rgba(242,13,242,0.3)',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                },
+            },
+        };
+    </script>
+    <style>
+        /* Global Styles & Utilities */
+        .parchment-bg {
+            background-color: #f6f3eb;
+            background-image: radial-gradient(#d3cfc6 1.5px, transparent 1.5px), url(https://lh3.googleusercontent.com/aida-public/AB6AXuDYdwjt8fV7KYwlcPpViGojonkxgMPEp0MuKfk_KnqzPM4M3s31XtXb8Nk8yEozJCbha35708_SbJN1szw-Y9sCwMEsSFM7q2c1u1TTezUtDXioOD4kpl84dF-muE2IpYDpGfjK6m3gp0Pk_GzSeB0f2JFJtO7Ff_PoAVzHuaY4Z2wuFrq5QdKoHPnsp2kpZ4Nnx6E9GzQwLBnnxS9eNDlpuTYcFmqOOszqxBzThdsbzP7K48tdVkONfri3UAt5Dp2pzJnUOd8s7A0);
+            background-size: 24px 24px, auto;
+        }
+        .dark .parchment-bg {
+            background-color: #1a1816;
+            background-image: radial-gradient(#444 1px, transparent 1px);
+        }
+        .fiber-grain {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 50; opacity: 0.15;
+            background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuCbl3-saTVX8Q4A2SiTvvajD7O5_iXf3HEDcVI90jCgTxpImqeFUQ8fHvUBqQTp4CA55-XY2gG4PtziSLFjwlshuYJFOXs5kd96EFqI50Mpl1LKD3FhBdv2PlBsSekvtp0ld8Y2j_m-cA9REbij3motNhIkHT_HvcPlNkAPSlQl15SQRl6CTE_0QZ-kcz9-hhHX7SOD0qq8wIWPKGXF08BGa7pf7mszGkFmzmvMbpy9Eq4ThnnzSuvMAvJOYKloSFHqL-WXBDI9vwQ);
+            mix-blend-mode: multiply;
+        }
+        .scribble-border {
+            border: 2px solid transparent;
+            border-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='100' height='100' viewBox='0 0 100 100' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 2C20 4 80 -2 98 2C102 20 96 80 98 98C80 96 20 102 2 98C-2 80 4 20 2 2Z' stroke='%232C2C2C' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 10 stretch;
+        }
+        
+        /* Navigation Overlay Styles */
+        .prototype-nav {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 10px;
+            border-radius: 8px;
+            color: white;
+            font-family: sans-serif;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        .prototype-nav h3 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #f20df2; }
+        .prototype-nav a { display: block; color: #ddd; text-decoration: none; padding: 4px 0; font-size: 12px; transition: color 0.2s; }
+        .prototype-nav a:hover { color: #fff; text-decoration: underline; }
+        .prototype-nav::-webkit-scrollbar { width: 4px; }
+        .prototype-nav::-webkit-scrollbar-thumb { background: #555; border-radius: 2px; }
+
+        /* General Helper Classes from screens */
+        .day-tile { transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        .day-tile:hover { transform: translatey(-4px) rotate(-1deg); z-index: 10; box-shadow: 4px 8px 16px rgba(0, 0, 0, 0.15); }
+        .texture-overlay { pointer-events: none; }
+    </style>
+</head>
+<body class="font-body text-charcoal dark:text-gray-200 transition-colors duration-300">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Navigation Overlay Component ---
+        const PrototypeNavigation = () => {
+            const [isOpen, setIsOpen] = useState(false);
+
+            if (!isOpen) {
+                return (
+                    <button 
+                        onClick={() => setIsOpen(true)}
+                        className="fixed bottom-5 right-5 z-[9999] bg-black/80 text-white p-3 rounded-full shadow-lg hover:bg-black transition-all"
+                    >
+                        <span className="material-symbols-outlined">menu</span>
+                    </button>
+                );
+            }
+
+            return (
+                <div className="prototype-nav">
+                    <div className="flex justify-between items-center mb-2">
+                        <h3>Screens</h3>
+                        <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-white">✕</button>
+                    </div>
+                    <Link to="/">1. Dashboard (Home)</Link>
+                    <Link to="/day-12">2. Tag 12: Der Bodyguard</Link>
+                    <Link to="/treasure-box">3. Schatzkiste</Link>
+                    <Link to="/sos">4. SOS Notanker</Link>
+                    <Link to="/contract">5. Selbstfürsorge-Vertrag</Link>
+                    <Link to="/letter">6. Dein Brief</Link>
+                    <Link to="/milestone-1">7. Milestone: Spurensuche</Link>
+                    <Link to="/universe">8. MindMe Universe</Link>
+                    <Link to="/landing">9. Landing Page</Link>
+                    <Link to="/onboarding-name">10. Onboarding: Name</Link>
+                    <Link to="/onboarding-welcome">11. Onboarding: Welcome</Link>
+                    <Link to="/milestone-2">12. Milestone: Dialektik</Link>
+                    <Link to="/milestone-3">13. Milestone: Geländer</Link>
+                </div>
+            );
+        };
+
+        // --- Shared Components ---
+        const DarkModeToggle = () => {
+            const toggleDarkMode = () => {
+                document.documentElement.classList.toggle('dark');
+            };
+            return (
+                <button onClick={toggleDarkMode} className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition z-50 relative">
+                    <span className="material-symbols-outlined block dark:hidden">dark_mode</span>
+                    <span className="material-symbols-outlined hidden dark:block">light_mode</span>
+                </button>
+            );
+        };
+
+        const NavBar = () => {
+            return (
+                <nav className="w-full p-6 flex justify-between items-center relative z-20">
+                    <div className="flex items-center gap-4">
+                        <Link to="/" className="font-handwritten text-4xl font-bold tracking-tighter transform -rotate-2 border-b-2 border-charcoal dark:border-gray-200 pb-1">
+                            mindme
+                        </Link>
+                        <span className="hidden md:block h-8 w-0.5 bg-charcoal/30 dark:bg-gray-600 rotate-12 mx-2"></span>
+                        <span className="hidden md:block font-handwritten text-2xl text-charcoal/70 dark:text-gray-400">
+                            weil das leben kein geländer hat
+                        </span>
+                    </div>
+                    <div className="flex items-center gap-6">
+                        <Link to="/letter" className="flex items-center gap-2 font-display text-sm hover:text-primary transition-colors tracking-widest uppercase border-b border-transparent hover:border-primary">
+                            <span className="material-symbols-outlined text-lg">menu_book</span>
+                            <span>Journal</span>
+                        </Link>
+                        <div className="w-10 h-10 rounded-full border-2 border-dashed border-charcoal/40 dark:border-gray-500 overflow-hidden bg-white dark:bg-gray-800 flex items-center justify-center">
+                            <img alt="User" className="opacity-80 grayscale contrast-125" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYb7xHTGmKNAVG7LfIHxgQ-jtsqeqj7t7Cmg0BRwXGwUwIMkW4sm76kvXtS-IEXJenjEvLAk7oi7rqn-7JJ8piy9b2-LKrofVzKq290VdtJRDcUKCbbl2B50Qzy9asrbuggxMS2kLYwEzQtwYdJspqftJ-AcK-fi36MeGdmtylUPQpWtrjnfPHcFyoXv34PlBbba5tQmGREOtwyYTPPE_U-ScZghxrRbaCiG0e4524xvt_jYPyZUVMrrAJ01bd18maj1QgzQJsAvY"/>
+                        </div>
+                        <DarkModeToggle />
+                    </div>
+                </nav>
+            );
+        };
+
+        // --- Screen 1: Dashboard ---
+        const ScreenDashboard = () => {
+            return (
+                <div className="parchment-bg text-charcoal dark:text-gray-200 min-h-screen flex flex-col font-body transition-colors duration-300 overflow-x-hidden selection:bg-primary selection:text-white">
+                    <div className="fiber-grain"></div>
+                    <NavBar />
+                    <main className="flex-grow flex flex-col lg:flex-row relative max-w-[1600px] mx-auto w-full">
+                        <aside className="w-full lg:w-1/4 p-8 lg:p-12 flex flex-col justify-between relative z-10">
+                            <div>
+                                <h1 className="font-handwritten font-bold text-6xl lg:text-7xl mb-2 leading-[0.8] text-charcoal dark:text-white transform -rotate-1">
+                                    RE:<br/>
+                                    <span className="text-primary decoration-double underline decoration-2">Angst</span>
+                                </h1>
+                                <p className="font-display text-sm uppercase tracking-widest mt-6 text-charcoal/60 dark:text-gray-400 border-t border-charcoal/20 pt-2 inline-block">
+                                    Tag 12 von 28
+                                </p>
+                                <div className="mt-8 p-6 bg-[#F8F6F1] dark:bg-black/40 backdrop-blur-sm border border-charcoal/20 dark:border-gray-700 shadow-soft-lift transform rotate-1 relative">
+                                    <span className="absolute -top-3 left-4 bg-white dark:bg-gray-800 px-2 font-display text-xs text-charcoal/50 border border-charcoal/10">NOTIZ</span>
+                                    <p className="font-handwritten text-3xl mb-3 text-charcoal leading-none">„Ich atme den ganzen Raum ein.“</p>
+                                    <p className="font-display text-xs opacity-80 leading-relaxed text-justify">
+                                        Heute lernen wir, dem Gefühl der Enge mit Weite zu begegnen. Zeichne dir dein eigenes Geländer.
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="mt-12 lg:mt-0">
+                                <Link to="/sos" className="block">
+                                    <div className="bg-[#2D1B2E] dark:bg-black text-white p-6 shadow-hard-shadow relative overflow-hidden group cursor-pointer transition-transform hover:scale-[1.02] border border-charcoal">
+                                        <div className="absolute -right-10 -top-10 w-48 h-48 bg-primary rounded-full blur-3xl opacity-50 pulse-splatter mix-blend-screen"></div>
+                                        <div className="absolute -left-4 -bottom-4 w-24 h-24 bg-primary rounded-full blur-xl opacity-20 group-hover:opacity-40 transition-opacity duration-500"></div>
+                                        <div className="relative z-10 flex items-center justify-between">
+                                            <div>
+                                                <h3 className="font-display font-bold text-4xl tracking-wide text-white drop-shadow-md">SOS</h3>
+                                                <span className="font-display text-xs tracking-widest uppercase opacity-80 text-primary">Notanker</span>
+                                            </div>
+                                            <div className="h-12 w-12 border-2 border-primary rounded-full flex items-center justify-center bg-transparent group-hover:bg-primary/20 transition-colors">
+                                                <span className="material-symbols-outlined text-primary">medical_services</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </Link>
+                            </div>
+                        </aside>
+                        <div className="w-full lg:w-3/4 p-6 lg:p-10 relative z-10">
+                             {/* Simplified Grid for brevity, retaining key interactive elements */}
+                             <div className="grid grid-cols-4 md:grid-cols-7 gap-4 h-full content-center max-w-5xl mx-auto">
+                                <div className="day-tile bg-white dark:bg-gray-800 aspect-[4/5] p-2 relative shadow-soft-lift transform rotate-2 border border-charcoal/5">
+                                    <div className="absolute top-1 left-2 font-display text-[10px] text-charcoal/40">01</div>
+                                    <div className="absolute bottom-2 right-2 text-primary font-handwritten text-xl font-bold">✓</div>
+                                </div>
+                                {/* Day 12 Active Tile */}
+                                <Link to="/day-12" className="day-tile col-span-2 row-span-2 bg-white dark:bg-gray-800 relative shadow-hard-shadow transform scale-100 z-20 border-2 border-charcoal block text-left">
+                                    <div className="absolute -top-3 -right-3 bg-primary text-white text-[10px] px-2 py-1 transform rotate-12 font-display tracking-widest">HEUTE</div>
+                                    <div className="p-4 h-full flex flex-col justify-between">
+                                        <div className="flex justify-between items-start">
+                                            <span className="font-handwritten text-5xl text-charcoal dark:text-gray-100">12</span>
+                                            <span className="material-symbols-outlined text-charcoal/40 animate-pulse">edit</span>
+                                        </div>
+                                        <div className="border-l border-charcoal/20 dark:border-gray-600 pl-3 my-2">
+                                            <p className="font-handwritten text-2xl text-charcoal dark:text-gray-300 leading-tight">
+                                                "Zeichne es mir einfach selbst."
+                                            </p>
+                                        </div>
+                                        <button className="w-full bg-charcoal dark:bg-black text-white py-3 font-display text-xs tracking-widest hover:bg-opacity-90 transition uppercase">
+                                            Starten
+                                        </button>
+                                    </div>
+                                </Link>
+                                <div className="day-tile bg-primary aspect-[4/5] relative shadow-soft-lift transform rotate-3 text-white border border-charcoal/10">
+                                    <div className="absolute top-1 left-2 font-display text-[10px] text-white/80">11</div>
+                                    <div className="h-full flex items-center justify-center">
+                                        <span className="font-handwritten text-3xl rotate-[-10deg]">Mut</span>
+                                    </div>
+                                </div>
+                                {/* Treasure Box Link placed as a tile for demo purposes */}
+                                <Link to="/treasure-box" className="day-tile bg-charcoal dark:bg-black aspect-[4/5] relative shadow-soft-lift transform -rotate-2">
+                                     <div className="absolute top-1 left-2 font-display text-[10px] text-gray-500">BOX</div>
+                                     <span className="material-symbols-outlined absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white text-3xl">inventory_2</span>
+                                </Link>
+                                <Link to="/milestone-1" className="day-tile bg-[#e6e6e6] dark:bg-gray-700 aspect-[4/5] relative shadow-soft-lift transform -rotate-1 border border-charcoal/5 flex items-center justify-center">
+                                    <span className="font-handwritten text-xs">Woche 1</span>
+                                </Link>
+                                <Link to="/milestone-2" className="day-tile bg-[#e6e6e6] dark:bg-gray-700 aspect-[4/5] relative shadow-soft-lift transform rotate-1 border border-charcoal/5 flex items-center justify-center">
+                                    <span className="font-handwritten text-xs">Woche 2</span>
+                                </Link>
+                                <Link to="/milestone-3" className="day-tile bg-[#e6e6e6] dark:bg-gray-700 aspect-[4/5] relative shadow-soft-lift transform -rotate-2 border border-charcoal/5 flex items-center justify-center">
+                                    <span className="font-handwritten text-xs">Woche 3</span>
+                                </Link>
+                             </div>
+                        </div>
+                    </main>
+                    <footer className="p-6 text-center text-xs text-charcoal/50 dark:text-gray-500 font-display relative z-10 uppercase tracking-wider">
+                        <p>© 2023 MindMe Labs. #Briefe an meine Emotionen</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        // --- Screen 2: Tag 12 ---
+        const ScreenDay12 = () => {
+            return (
+                <div className="bg-[#F3EFE0] dark:bg-background-dark bg-paper-texture text-charcoal dark:text-gray-200 min-h-screen flex flex-col font-body transition-colors duration-300">
+                    <header className="w-full max-w-7xl mx-auto px-6 py-8 flex justify-between items-end border-b-2 border-charcoal/10 dark:border-white/10 relative">
+                        <div className="flex flex-col">
+                             <Link to="/" className="font-display text-sm text-charcoal-light dark:text-gray-400 tracking-widest uppercase mb-1 hover:text-primary">← Zurück zur Übersicht</Link>
+                            <h1 className="text-4xl md:text-5xl font-bold font-display text-charcoal dark:text-white tracking-tighter" style={{textShadow: "1px 1px 0 rgba(0,0,0,0.1)"}}>Tag 12: Der Bodyguard</h1>
+                        </div>
+                        <div className="flex items-center space-x-4">
+                            <DarkModeToggle />
+                        </div>
+                    </header>
+                    <main className="flex-grow w-full max-w-7xl mx-auto px-4 py-8 md:py-12 flex flex-col lg:flex-row gap-8 lg:gap-12 relative">
+                        <aside className="w-full lg:w-1/3 flex flex-col space-y-8">
+                             <div className="bg-paper-light dark:bg-paper-dark p-6 sketch-border relative transform -rotate-1 shadow-paper border-2 border-charcoal rounded">
+                                <p className="font-display text-lg leading-relaxed text-charcoal dark:text-gray-300 mb-4">
+                                    „Ich atme den ganzen Raum ein. Ich bin Weite – und wenn ich ein Geländer brauche, zeichne ich es mir einfach selbst.“
+                                </p>
+                            </div>
+                        </aside>
+                        <section className="flex-grow w-full lg:w-1/2 flex flex-col gap-6">
+                            <div className="flex-grow bg-[#FDFBF7] dark:bg-[#2C2C2E] shadow-lg rounded-sm p-8 md:p-12 relative overflow-hidden min-h-[500px]">
+                                <textarea className="w-full h-full bg-transparent border-none resize-none focus:ring-0 text-xl md:text-2xl leading-9 font-body text-charcoal dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-600 outline-none z-10 relative pt-2" placeholder="Fang hier an zu schreiben..." spellCheck="false"></textarea>
+                            </div>
+                        </section>
+                    </main>
+                </div>
+            );
+        };
+
+        // --- Screen 3: Treasure Box ---
+        const ScreenTreasureBox = () => {
+             // Mock data for the first illustrated items + existing features
+             const treasureData = [
+                 { id: "01", title: "Tiefenatmung", subtitle: "Finde deinen Rhythmus.", category: "Atem", image: "assets/schatzkiste/01_tiefenatmung_breathe.png" },
+                 { id: "02", title: "Innere Beobachter", subtitle: "Betrachte ohne Wertung.", category: "Achtsamkeit", image: "assets/schatzkiste/02_innerer_beobachter_observer.png" },
+                 { id: "03", title: "Wasserfall-Reset", subtitle: "Kühle Erfrischung.", category: "SOS", image: "assets/schatzkiste/03_wasserfall_reset.png" },
+                 { id: "04", title: "Summende Biene", subtitle: "Beruhigende Vibration.", category: "Somatic", image: "assets/schatzkiste/04_summende_biene.png" },
+                 { id: "sos", title: "Der Eiswürfel-Anker", subtitle: "Ein Schock für die Sinne.", category: "SOS", link: "/sos" },
+                 { id: "contract", title: "Selbstfürsorge-Vertrag", subtitle: "Verpflichte dich dir selbst.", category: "Reflexion", link: "/contract" },
+                 { id: "letter", title: "Brief an die Angst", subtitle: "Ein abschließender Dialog.", category: "Schreiben", link: "/letter" }
+             ];
+
+             return (
+                 <div className="min-h-screen bg-[#F8F5E6] dark:bg-background-dark text-charcoal dark:text-gray-200 transition-colors duration-300">
+                    <header className="w-full max-w-[1400px] mx-auto px-6 pt-12 pb-6 flex justify-between items-center">
+                        <div>
+                             <Link to="/" className="font-display text-sm font-bold text-charcoal tracking-widest uppercase mb-1 border-b-2 border-charcoal pb-1 inline-block w-max">← Zurück</Link>
+                             <h1 className="text-6xl md:text-8xl font-bold font-handwritten text-charcoal dark:text-white transform -rotate-2 origin-left mt-2">Die Schatzkiste</h1>
+                        </div>
+                        <DarkModeToggle />
+                    </header>
+                    <main className="w-full max-w-[1400px] mx-auto px-6 py-12">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 lg:gap-10">
+                            {treasureData.map((item, index) => {
+                                const CardWrapper = item.link ? Link : 'div';
+                                const wrapperProps = item.link ? { to: item.link } : {};
+                                
+                                return (
+                                    <CardWrapper key={item.id} {...wrapperProps} className="relative group h-full block cursor-pointer">
+                                        <div className="absolute inset-0 bg-charcoal rounded-[2px_255px_3px_25px/255px_5px_225px_3px] transform translate-y-2 translate-x-2 group-hover:translate-y-4 group-hover:translate-x-3 transition-transform"></div>
+                                        <div className="bg-[#F8F5E6] border-2 border-charcoal rounded-[2px_255px_3px_25px/255px_5px_225px_3px] p-5 h-full flex flex-col relative z-10 card-hover overflow-hidden">
+                                            {item.image && (
+                                                <div className="w-full aspect-square mb-4 border border-charcoal/20 bg-black/5 overflow-hidden rounded-sm relative flex items-center justify-center">
+                                                    {/* The image will load here once generated. For now, it shows an empty box or alt text. */}
+                                                    <img src={item.image} alt={item.title} className="w-full h-full object-cover mix-blend-multiply opacity-90 group-hover:opacity-100 transition-opacity grayscale contrast-125" onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'block'; }} />
+                                                    <div className="absolute inset-0 flex items-center justify-center text-charcoal/30 font-display text-xs tracking-widest uppercase" style={{display: 'none'}}>Bild ausstehend</div>
+                                                </div>
+                                            )}
+                                            <h3 className="font-display text-xl font-bold mb-2 text-charcoal leading-tight">{item.title}</h3>
+                                            <p className="font-body italic text-sm text-charcoal/80 mb-4 flex-grow">{item.subtitle}</p>
+                                            <span className="bg-charcoal text-white px-2 py-1 rounded-sm font-marker tracking-widest text-[10px] w-fit">{item.category}</span>
+                                        </div>
+                                    </CardWrapper>
+                                );
+                            })}
+                        </div>
+                    </main>
+                 </div>
+             )
+        }
+
+        // --- Screen 4: SOS Notanker ---
+        const ScreenSOS = () => {
+            return (
+                <div className="bg-[#1a1a1a] text-white font-display min-h-screen flex flex-col relative overflow-hidden">
+                     <header className="relative z-20 flex items-center justify-between px-10 py-6 border-b border-white/10 bg-[#1a1a1a]/50 backdrop-blur-md">
+                        <div className="flex items-center gap-4 text-white/80">
+                             <Link to="/" className="text-white/80 text-lg font-mono font-bold tracking-widest uppercase opacity-70">← MindMe: RE: Angst</Link>
+                        </div>
+                    </header>
+                    <main className="relative z-10 flex-1 flex flex-col items-center justify-center w-full max-w-[1440px] mx-auto px-6 py-10">
+                         <div className="text-center mb-8 relative z-20">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold font-mono uppercase tracking-wider mb-4 animate-pulse">
+                                Crisis Mode Active
+                            </div>
+                            <h1 className="text-5xl md:text-7xl font-handwritten tracking-wide mb-4 text-white rotate-[-1deg]">SOS Notanker</h1>
+                             <p className="text-white/60 text-lg font-mono max-w-md mx-auto">Lass alles raus. Zeichne wild, um die Spannung abzubauen.</p>
+                         </div>
+                         <div className="relative w-full max-w-4xl aspect-video bg-black/40 rounded-2xl border border-white/10 shadow-2xl overflow-hidden cursor-crosshair z-20">
+                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-50">
+                                 <span className="text-white/20 text-[6rem] md:text-[10rem] font-bold select-none rotate-[-15deg] font-handwritten mix-blend-overlay">KRITZELN</span>
+                             </div>
+                         </div>
+                    </main>
+                </div>
+            )
+        }
+
+        // --- Screen 5: Contract ---
+        const ScreenContract = () => {
+            return (
+                <div className="bg-[#f2f0ed] dark:bg-[#1a1618] min-h-screen flex flex-col font-display text-slate-900 dark:text-slate-100 relative overflow-x-hidden p-8 justify-center items-center">
+                     <Link to="/treasure-box" className="absolute top-8 left-8 text-charcoal dark:text-gray-400 z-50">← Zurück</Link>
+                     <main className="w-full max-w-3xl bg-[#fdfcf9] shadow-2xl relative rotate-[-0.5deg] p-10 md:p-20 transition-all duration-1000 ease-in-out hover:rotate-0 text-charcoal">
+                        <header className="mb-14 text-center relative">
+                            <h1 className="text-4xl md:text-5xl font-black tracking-tight text-[#181115] mb-2 uppercase inline-block pb-2 px-4 transform skew-x-[-1deg]">
+                                Selbstfürsorge-Vertrag
+                            </h1>
+                            <div className="h-0.5 w-48 bg-charcoal/20 mx-auto mt-2"></div>
+                        </header>
+                         <article className="flex flex-col gap-10 mb-20">
+                            <div className="font-mono text-lg md:text-xl leading-relaxed text-charcoal/90">
+                                <p className="mb-8">
+                                    Hiermit verpflichte ich mich feierlich, für die Dauer von 28 Tagen in einen ehrlichen, ungefilterten Dialog mit meiner Angst zu treten.
+                                </p>
+                            </div>
+                        </article>
+                         <footer className="mt-12 relative">
+                            <div className="flex flex-col md:flex-row items-end justify-between gap-10">
+                                <div className="flex-1 w-full relative group/signature border-b border-charcoal/30 h-32">
+                                     <label className="block text-[10px] uppercase tracking-[0.3em] text-charcoal/40 mb-4 ml-1">Unterschrift</label>
+                                     <span className="font-handwritten text-4xl text-charcoal/40 absolute bottom-4 left-4">Dein Name...</span>
+                                </div>
+                                <button className="relative overflow-hidden h-14 px-10 bg-[#2c2c2c] text-white hover:bg-black transition-all duration-300 shadow-xl">
+                                    <span className="font-display text-lg font-medium tracking-wide">Besiegeln</span>
+                                </button>
+                            </div>
+                         </footer>
+                     </main>
+                </div>
+            )
+        }
+
+        // --- Screen 6: Letter ---
+        const ScreenLetter = () => {
+            return (
+                 <div className="bg-[#f5f2eb] font-display text-slate-900 min-h-screen flex flex-col">
+                    <header className="sticky top-0 z-50 flex items-center justify-between border-b border-stone-200 bg-[#f5f2eb]/90 backdrop-blur-md px-6 py-4 shadow-sm">
+                         <div className="flex items-center gap-4">
+                            <Link to="/" className="text-charcoal text-lg font-bold leading-tight tracking-tight font-serif italic">← RE: Angst</Link>
+                         </div>
+                    </header>
+                    <main className="flex-1 w-full flex flex-col items-center py-16 px-4">
+                        <div className="max-w-[800px] w-full mb-16 text-center relative z-10">
+                            <h1 className="text-5xl md:text-7xl font-script text-charcoal mb-4 tracking-tight drop-shadow-sm">Dein Brief an die Angst</h1>
+                        </div>
+                        <div className="relative w-full max-w-[880px] bg-[#fdfbf7] shadow-xl rounded-sm mb-32 p-12 md:p-24 text-charcoal">
+                             <h2 className="font-serif text-5xl md:text-6xl text-charcoal font-bold tracking-tight mb-8">Liebe Angst,</h2>
+                             <div className="font-serif text-[#2b2b2b] text-xl md:text-2xl leading-[1.8] space-y-12">
+                                <p>Ich schreibe dir diese Zeilen, weil ich dich zu lange nur in der Stille habe existieren lassen. Es fühlt sich an wie ein schwerer Nebel...</p>
+                                <p>Mit der Zeit hat sich deine Stimme verändert. Sie klingt jetzt mehr wie ein besorgter Freund als wie ein Gefängniswärter.</p>
+                             </div>
+                        </div>
+                    </main>
+                 </div>
+            )
+        }
+
+        // --- Milestone Screens ---
+        const MilestoneScreen = ({ week, title, subtitle, nextLink }) => {
+            const navigate = useNavigate();
+            return (
+                <div className="bg-[#f5f8f6] dark:bg-[#102216] min-h-screen flex flex-col font-display text-slate-900 dark:text-slate-100">
+                    <header className="w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-[#102216]/80 backdrop-blur-sm px-6 py-4 flex justify-between">
+                         <Link to="/" className="text-xl font-bold tracking-tight">RE: Angst</Link>
+                         <button onClick={() => navigate('/')} className="text-sm">Close</button>
+                    </header>
+                    <main className="flex-1 w-full max-w-[1400px] mx-auto p-6 md:p-10 flex flex-col items-center">
+                        <div className="mb-12 text-center">
+                            <span className="inline-block py-1 px-3 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold uppercase tracking-widest text-slate-500 mb-4 border border-slate-200 dark:border-slate-700">Woche {week} • Milestone</span>
+                            <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-tight text-slate-900 dark:text-white mb-2">{title}</h1>
+                            <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto mt-4 font-medium">{subtitle}</p>
+                        </div>
+                         <div className="mt-16 flex justify-center pb-12">
+                            <Link to={nextLink ? nextLink : "/"} className="relative bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-12 py-4 text-lg font-bold uppercase tracking-widest skew-x-[-3deg]">
+                                Fortfahren
+                            </Link>
+                        </div>
+                    </main>
+                </div>
+            )
+        }
+
+        // --- Landing & Universe ---
+        const LandingPage = () => {
+             return (
+                 <div className="bg-[#fcfbf7] dark:bg-[#221022] font-display text-charcoal dark:text-gray-100 min-h-screen flex flex-col">
+                    <header className="flex items-center justify-between px-6 py-6 lg:px-24">
+                        <span className="font-handwritten text-2xl font-bold tracking-wide text-charcoal dark:text-white">RE: Angst</span>
+                        <Link to="/onboarding-name" className="px-8 py-3 bg-[#f20df2] text-white font-marker text-lg tracking-wider shadow-neon hover:bg-[#c20ac2] transform rotate-[-2deg] hover:rotate-0 transition-all">Login</Link>
+                    </header>
+                    <main className="flex-grow flex flex-col items-center justify-center py-8 lg:py-12 px-4 text-center">
+                         <h1 className="font-marker text-6xl lg:text-9xl text-charcoal dark:text-white leading-[0.9] relative uppercase mb-8">
+                             <span className="text-[#f20df2]">RE:</span> ANGST
+                         </h1>
+                         <h2 className="font-handwritten text-3xl lg:text-5xl text-charcoal dark:text-gray-300 font-bold transform -rotate-1 mb-8">Vom Schreiben zum Verstehen</h2>
+                         <Link to="/onboarding-name" className="inline-flex items-center justify-center px-12 py-6 bg-[#f20df2] text-white font-marker text-3xl tracking-wide shadow-neon hover:shadow-lg transition-all duration-300 transform hover:scale-105">
+                            Dialog schreiben
+                         </Link>
+                    </main>
+                 </div>
+             )
+        }
+        
+        const UniversePage = () => {
+            return (
+                <div className="bg-[#fcfbf7] dark:bg-[#221022] font-display min-h-screen flex flex-col">
+                     <header className="flex items-center justify-between px-6 py-4 border-b border-[#f20df2]/10">
+                        <Link to="/" className="text-charcoal dark:text-white text-xl font-bold">MindMe Universe</Link>
+                        <Link to="/landing" className="text-sm font-medium">Landing Page</Link>
+                     </header>
+                     <main className="flex-grow flex flex-col items-center py-10 lg:py-16 px-4">
+                        <h1 className="font-handwritten text-5xl lg:text-7xl font-bold text-charcoal dark:text-white mb-6 text-center">
+                            Deine Reise hat <br/><span className="text-[#f20df2] underline decoration-wavy">gerade erst</span> begonnen.
+                        </h1>
+                        <div className="bg-white/60 dark:bg-white/5 p-6 rounded-lg border border-[#f20df2]/5 shadow-sm max-w-lg mb-10 text-center">
+                             <p className="font-mono text-lg text-charcoal/90 dark:text-gray-200">"Entdecke alle 30 Dialoge im Buch."</p>
+                        </div>
+                         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 lg:gap-4 w-full max-w-5xl">
+                             {/* Simulated Emotion Tiles */}
+                             <div className="aspect-square bg-[#f20df2]/10 rounded-xl flex items-center justify-center font-bold text-[#f20df2] text-2xl">?</div>
+                             <div className="aspect-square bg-gray-200 dark:bg-white/10 rounded-xl"></div>
+                             <div className="aspect-square bg-gray-200 dark:bg-white/10 rounded-xl"></div>
+                             <div className="col-span-2 bg-charcoal dark:bg-black rounded-xl flex items-center justify-center text-white font-handwritten">WUT</div>
+                             <div className="aspect-square bg-gray-200 dark:bg-white/10 rounded-xl"></div>
+                         </div>
+                     </main>
+                </div>
+            )
+        }
+
+        // --- Onboarding Screens ---
+        const OnboardingName = () => {
+             const navigate = useNavigate();
+             return (
+                 <div className="bg-[#f4f1ea] dark:bg-[#221022] min-h-screen flex flex-col items-center justify-center p-6">
+                    <div className="w-full max-w-2xl text-center space-y-16">
+                        <div className="space-y-8">
+                             <label className="font-handwritten text-4xl lg:text-6xl text-charcoal dark:text-white font-bold tracking-wide transform -rotate-1 block">Wie darf ich dich nennen?</label>
+                             <input className="w-full bg-transparent border-0 border-b-2 border-charcoal/20 text-center font-handwritten text-3xl lg:text-4xl text-charcoal dark:text-white focus:ring-0 focus:border-charcoal/60" placeholder="Dein Name..." type="text"/>
+                        </div>
+                        <button onClick={() => navigate('/onboarding-welcome')} className="inline-flex items-center justify-center px-12 py-4 bg-[#f20df2] text-white font-marker text-2xl tracking-wide shadow-neon hover:shadow-lg transition-all duration-300 transform rotate-2 hover:rotate-3">
+                            Weiter
+                        </button>
+                    </div>
+                 </div>
+             )
+        }
+
+        const OnboardingWelcome = () => {
+            const navigate = useNavigate();
+             return (
+                 <div className="bg-[#f4f1ea] dark:bg-[#221022] min-h-screen flex flex-col items-center justify-center p-6">
+                    <div className="w-full max-w-6xl text-center space-y-16">
+                         <h1 className="font-handwritten text-5xl lg:text-7xl text-charcoal dark:text-white leading-tight transform -rotate-1">
+                            Schön, dass du da bist.
+                         </h1>
+                         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                            <div className="p-4 border-2 border-[#1a1a1a] dark:border-white/20 rounded">
+                                <h3 className="font-handwritten text-3xl font-bold text-charcoal dark:text-white mb-2">Der 28-Tage-Brief</h3>
+                                <p className="font-mono text-sm text-charcoal/80 dark:text-gray-300">Tägliche Fragen & Übungen.</p>
+                            </div>
+                            <div className="p-4 border-2 border-[#1a1a1a] dark:border-white/20 rounded transform rotate-2">
+                                <h3 className="font-handwritten text-3xl font-bold text-charcoal dark:text-white mb-2">Die Schatzkiste</h3>
+                                <p className="font-mono text-sm text-charcoal/80 dark:text-gray-300">On-Demand Hilfe.</p>
+                            </div>
+                            <div className="p-4 border-2 border-[#1a1a1a] dark:border-white/20 rounded transform -rotate-1">
+                                <h3 className="font-handwritten text-3xl font-bold text-charcoal dark:text-white mb-2">Der Atlas</h3>
+                                <p className="font-mono text-sm text-charcoal/80 dark:text-gray-300">Dein Zielbild.</p>
+                            </div>
+                         </div>
+                         <button onClick={() => navigate('/')} className="inline-flex items-center justify-center px-16 py-6 bg-[#f20df2] text-white font-marker text-3xl tracking-wide shadow-neon hover:shadow-lg transition-all duration-300">
+                            Dialog beginnen
+                        </button>
+                    </div>
+                 </div>
+             )
+        }
+
+        const App = () => {
+            return (
+                <MemoryRouter>
+                    <PrototypeNavigation />
+                    <Routes>
+                        <Route path="/" element={<ScreenDashboard />} />
+                        <Route path="/day-12" element={<ScreenDay12 />} />
+                        <Route path="/treasure-box" element={<ScreenTreasureBox />} />
+                        <Route path="/sos" element={<ScreenSOS />} />
+                        <Route path="/contract" element={<ScreenContract />} />
+                        <Route path="/letter" element={<ScreenLetter />} />
+                        
+                        <Route path="/milestone-1" element={<MilestoneScreen week="1" title="Spurensuche abgeschlossen" subtitle="Der erste Schritt ist getan. Du hast begonnen, das Unsichtbare sichtbar zu machen." nextLink="/milestone-2"/>} />
+                        <Route path="/milestone-2" element={<MilestoneScreen week="2" title="Die Dialektik Gemeistert" subtitle="Ein Rückblick auf deine Erkenntnisse: Angst schützt uns, aber zu welchem Preis?" nextLink="/milestone-3"/>} />
+                        <Route path="/milestone-3" element={<MilestoneScreen week="3" title="Das Geländer Errichtet" subtitle="Neue Strategien für schwieriges Gelände etabliert. Halt finden, wenn der Boden schwankt." nextLink="/"/>} />
+                        
+                        <Route path="/universe" element={<UniversePage />} />
+                        <Route path="/landing" element={<LandingPage />} />
+                        
+                        <Route path="/onboarding-name" element={<OnboardingName />} />
+                        <Route path="/onboarding-welcome" element={<OnboardingWelcome />} />
+                    </Routes>
+                </MemoryRouter>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
